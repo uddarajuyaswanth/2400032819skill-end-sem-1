@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<!-- saved from url=(0032)http://127.0.0.1:5500/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Student Records — Pagination Demo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin: 24px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 8px 10px; border: 1px solid #ddd; text-align: left; }
+    th { background: #f4f4f6; }
+    .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .pages { display:flex; gap:6px; align-items:center; margin-left:6px; }
+    button { padding:6px 10px; border-radius:6px; border:1px solid #bbb; background:white; cursor:pointer; }
+    button[disabled] { opacity:0.5; cursor:default; }
+    input[type="search"] { padding:6px 8px; border:1px solid #ccc; border-radius:6px; }
+    select { padding:6px 8px; border-radius:6px; }
+    .page-btn.active { background:#0366d6; color:white; border-color:#0366d6; }
+    .meta { margin-top:8px; color:#555; font-size:0.95rem; }
+  </style>
+</head>
+<body>
+
+  <h1>Student Records — Pagination</h1>
+
+  <div class="controls" role="region" aria-label="Table controls">
+    <label>
+      Show
+      <select id="pageSizeSelect" aria-label="Rows per page">
+        <option value="5">5</option>
+        <option value="10" selected="">10</option>
+        <option value="20">20</option>
+      </select>
+      entries
+    </label>
+
+    <label>
+      Search:
+      <input id="searchInput" type="search" placeholder="Name, roll, or class" aria-label="Search students">
+    </label>
+
+    <div style="margin-left:auto; display:flex; align-items:center;">
+      <button id="prevBtn" disabled="">Prev</button>
+      <div class="pages" id="pages"><button class="page-btn active" aria-label="Page 1">1</button><button class="page-btn" aria-label="Page 2">2</button><button class="page-btn" aria-label="Page 3">3</button><button class="page-btn" aria-label="Page 4">4</button><button class="page-btn" aria-label="Page 5">5</button><button class="page-btn" aria-label="Page 6">6</button><button class="page-btn" aria-label="Page 7">7</button><span style="padding: 6px;">…</span><button class="page-btn" aria-label="Page 14">14</button></div>
+      <button id="nextBtn">Next</button>
+    </div>
+  </div>
+
+  <table aria-live="polite">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Roll</th>
+        <th>Name</th>
+        <th>Class</th>
+        <th>Age</th>
+        <th>Email</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+    <tr>
+      <td>1</td>
+      <td>R1001</td>
+      <td>Student 1</td>
+      <td>Class 1</td>
+      <td>16</td>
+      <td>student1@school.example</td>
+    </tr>
+  
+    <tr>
+      <td>2</td>
+      <td>R1002</td>
+      <td>Student 2</td>
+      <td>Class 1</td>
+      <td>17</td>
+      <td>student2@school.example</td>
+    </tr>
+  
+    <tr>
+      <td>3</td>
+      <td>R1003</td>
+      <td>Student 3</td>
+      <td>Class 1</td>
+      <td>18</td>
+      <td>student3@school.example</td>
+    </tr>
+  
+    <tr>
+      <td>4</td>
+      <td>R1004</td>
+      <td>Student 4</td>
+      <td>Class 1</td>
+      <td>19</td>
+      <td>student4@school.example</td>
+    </tr>
+  
+    <tr>
+      <td>5</td>
+      <td>R1005</td>
+      <td>Student 5</td>
+      <td>Class 1</td>
+      <td>15</td>
+      <td>student5@school.example</td>
+    </tr>
+  
+    <tr>
+      <td>6</td>
+      <td>R1006</td>
+      <td>Student 6</td>
+      <td>Class 1</td>
+      <td>16</td>
+      <td>student6@school.example</td>
+    </tr>
+  
+    <tr>
+      <td>7</td>
+      <td>R1007</td>
+      <td>Student 7</td>
+      <td>Class 1</td>
+      <td>17</td>
+      <td>student7@school.example</td>
+    </tr>
+  
+    <tr>
+      <td>8</td>
+      <td>R1008</td>
+      <td>Student 8</td>
+      <td>Class 1</td>
+      <td>18</td>
+      <td>student8@school.example</td>
+    </tr>
+  
+    <tr>
+      <td>9</td>
+      <td>R1009</td>
+      <td>Student 9</td>
+      <td>Class 1</td>
+      <td>19</td>
+      <td>student9@school.example</td>
+    </tr>
+  
+    <tr>
+      <td>10</td>
+      <td>R1010</td>
+      <td>Student 10</td>
+      <td>Class 1</td>
+      <td>15</td>
+      <td>student10@school.example</td>
+    </tr>
+  </tbody>
+  </table>
+
+  <div class="meta" id="meta">Showing 1 to 10 of 137 entries (page 1 of 14)</div>
+
+<script>
+/*
+  Client-side pagination demo.
+  Replace `students` with data fetched from an API if needed.
+*/
+
+// Example student data (replace with server data or generate more)
+const students = [];
+for (let i=1;i<=137;i++){
+  students.push({
+    id: i,
+    roll: 'R' + String(1000 + i),
+    name: 'Student ' + i,
+    class: 'Class ' + (Math.floor((i-1)/30) + 1),
+    age: 15 + (i % 5),
+    email: `student${i}@school.example`
+  });
+}
+
+// DOM refs
+const tableBody = document.getElementById('tableBody');
+const pagesEl = document.getElementById('pages');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const pageSizeSelect = document.getElementById('pageSizeSelect');
+const searchInput = document.getElementById('searchInput');
+const meta = document.getElementById('meta');
+
+let pageSize = Number(pageSizeSelect.value);
+let currentPage = 1;
+let filtered = students.slice(); // current filtered list
+
+function renderTable(page = 1) {
+  pageSize = Number(pageSizeSelect.value);
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if (page < 1) page = 1;
+  if (page > totalPages) page = totalPages;
+  currentPage = page;
+
+  const start = (page - 1) * pageSize;
+  const end = Math.min(start + pageSize, total);
+  const pageItems = filtered.slice(start, end);
+
+  // build rows
+  tableBody.innerHTML = pageItems.map((s, idx) => `
+    <tr>
+      <td>${start + idx + 1}</td>
+      <td>${s.roll}</td>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.class)}</td>
+      <td>${s.age}</td>
+      <td>${escapeHtml(s.email)}</td>
+    </tr>
+  `).join('') || `<tr><td colspan="6" style="text-align:center; color:#666">No records found.</td></tr>`;
+
+  renderPaginationControls(totalPages);
+  meta.textContent = `Showing ${start + 1} to ${end} of ${total} entries (page ${currentPage} of ${totalPages})`;
+}
+
+function renderPaginationControls(totalPages) {
+  pagesEl.innerHTML = '';
+  // show up to 7 page buttons (smart window)
+  const maxButtons = 7;
+  let start = Math.max(1, currentPage - Math.floor(maxButtons/2));
+  let end = start + maxButtons - 1;
+  if (end > totalPages) { end = totalPages; start = Math.max(1, end - maxButtons + 1); }
+
+  if (start > 1) {
+    pagesEl.appendChild(makePageButton(1));
+    if (start > 2) pagesEl.appendChild(makeEllipsis());
+  }
+
+  for (let p = start; p <= end; p++) {
+    pagesEl.appendChild(makePageButton(p));
+  }
+
+  if (end < totalPages) {
+    if (end < totalPages - 1) pagesEl.appendChild(makeEllipsis());
+    pagesEl.appendChild(makePageButton(totalPages));
+  }
+
+  prevBtn.disabled = currentPage === 1;
+  nextBtn.disabled = currentPage === totalPages;
+}
+
+function makePageButton(p) {
+  const btn = document.createElement('button');
+  btn.textContent = p;
+  btn.className = 'page-btn';
+  if (p === currentPage) btn.classList.add('active');
+  btn.setAttribute('aria-label', 'Page ' + p);
+  btn.addEventListener('click', () => renderTable(p));
+  return btn;
+}
+
+function makeEllipsis() {
+  const span = document.createElement('span');
+  span.textContent = '…';
+  span.style.padding = '6px';
+  return span;
+}
+
+prevBtn.addEventListener('click', () => {
+  if (currentPage > 1) renderTable(currentPage - 1);
+});
+nextBtn.addEventListener('click', () => {
+  renderTable(currentPage + 1);
+});
+
+pageSizeSelect.addEventListener('change', () => {
+  renderTable(1);
+});
+
+// simple search across name, roll, class, email
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) {
+    filtered = students.slice();
+  } else {
+    filtered = students.filter(s => {
+      return s.name.toLowerCase().includes(q)
+          || s.roll.toLowerCase().includes(q)
+          || s.class.toLowerCase().includes(q)
+          || s.email.toLowerCase().includes(q);
+    });
+  }
+  renderTable(1);
+});
+
+// small helper to avoid XSS in table
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+// initial render
+renderTable(1);
+</script>
+
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+
+
+</body></html>
